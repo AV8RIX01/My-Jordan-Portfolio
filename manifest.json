@@ -1,0 +1,35 @@
+{
+  "id": "/My-Jordan-Portfolio/",
+  "name": "محفظة التعدين والطاقة • ASE",
+  "short_name": "محفظتي ASE",
+  "description": "متابعة محفظة التعدين والطاقة الأردنية (JOPH، JOPT، APOT) مع خطة الشراء، سجل CSV، وحساب زكاة التعدين.",
+  "start_url": "/My-Jordan-Portfolio/",
+  "scope": "/My-Jordan-Portfolio/",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay"],
+  "orientation": "portrait-primary",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

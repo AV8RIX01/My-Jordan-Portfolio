@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>محفظة التعدين والطاقة • ASE</title>
+
+  <!-- إعدادات PWA والتثبيت المستقل -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="محفظتي ASE" />
+
+  <!-- خط عربي واضح ومكتبة الرسم البياني -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #111c33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #34d399;
+      --accent-dim: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --danger: #f87171;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #0d1a2d 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: var(--accent-dim); color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent); color: #052e1e;
+      border: none; border-radius: 12px;
+      padding: 9px 14px; font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: #17233a; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 5px 9px; font-size: 0.78rem;
+    }
+
+    .notice {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .prices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .prices-grid { grid-template-columns: 1fr; } }
+
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .price-card .ticker { color: var(--blue); font-weight: 800; font-size: 0.9rem; letter-spacing: 0.5px; }
+    .price-card .company { color: var(--muted); font-size: 0.78rem; margin: 2px 0 4px; }
+    .price-card .val { color: var(--accent); font-weight: 800; font-size: 1.2rem; }
+
+    .tabs {
+      display: flex; gap: 8px; margin: 16px 0 14px;
+      background: var(--card); padding: 6px;
+      border-radius: 14px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 10px;
+      background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(52, 211, 153, 0.3); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1.02rem; margin-bottom: 12px; color: var(--text); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat .label { color: var(--muted); font-size: 0.78rem; }
+    .stat .num { font-size: 1.12rem; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .stat .num.accent { color: var(--accent); }
+    .stat .num.amber { color: var(--amber); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; background: #09101f; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 0.92rem;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .table-wrap { overflow-x: auto; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+
+    .hidden { display: none !important; }
+
+    /* النافذة التعريفية Onboarding Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(3, 7, 15, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: #0c1424;
+      border: 1px solid #24344f;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .modal h2 { color: var(--accent); font-size: 1.15rem; }
+    .modal p.sub { color: var(--muted); font-size: 0.84rem; margin-bottom: 14px; }
+    .zakat-box {
+      background: #09101f; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 10px;
+    }
+    .zakat-box h3 { font-size: 0.86rem; color: var(--blue); margin-bottom: 8px; }
+    .zakat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .zakat-grid { grid-template-columns: 1fr; } }
+
+    .chart-wrap { position: relative; height: 260px; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>محفظة التعدين والطاقة • ASE</h1>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="badge">أسعار مرجعية 30/12/2026</span>
+          <button class="btn btn-secondary" id="openSettingsBtn">⚙️ إعدادات البداية</button>
+        </div>
+      </div>
+
+      <div class="notice">
+        📅 الهيئات العامة تقترب (آذار/نيسان) • عمولة التداول المعتمدة: <strong>0.64%</strong> • نسبة الزكاة الأساسية: <strong>2.5%</strong> على الموجودات الزكوية.
+      </div>
+
+      <div class="prices-grid" id="pricesGrid"></div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="planTab">خطة الشراء والزكاة</button>
+      <button class="tab-btn" data-tab="ledgerTab">سجل مشترياتي (CSV)</button>
+    </div>
+
+    <!-- التبويب الأول: خطة الشراء والزكاة والرسم البياني -->
+    <section id="planTab">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="label">المبلغ الأولي</div>
+          <div class="num" id="statInitial">0.00 د.أ</div>
+        </div>
+        <div class="stat">
+          <div class="label">الإيداع الشهري</div>
+          <div class="num" id="statMonthly">0.00 د.أ</div>
+        </div>
+        <div class="stat">
+          <div class="label">إجمالي رأس المال (سنة)</div>
+          <div class="num accent" id="statYearTotal">0.00 د.أ</div>
+        </div>
+        <div class="stat">
+          <div class="label">الزكاة التقديرية (سنوياً)</div>
+          <div class="num amber" id="statZakat">0.00 د.أ</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>توزيع الشراء المقترح (بالمبلغ الأولي بعد عمولة 0.64%)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>السهم</th>
+                <th>الوزن</th>
+                <th>السعر المرجعي</th>
+                <th>المبلغ المخصص</th>
+                <th>عدد الأسهم</th>
+                <th>الزكاة التقديرية</th>
+              </tr>
+            </thead>
+            <tbody id="planTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>توقعات نمو رأس المال التراكمي (12 شهراً)</h2>
+        <div class="chart-wrap">
+          <canvas id="growthChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- التبويب الثاني: سجل المشتريات الفعلي و CSV -->
+    <section id="ledgerTab" class="hidden">
+      <div class="card">
+        <h2>إضافة عملية شراء جديدة</h2>
+        <form id="tradeForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>التاريخ</label>
+              <input type="date" id="tradeDate" required />
+            </div>
+            <div class="field">
+              <label>السهم</label>
+              <select id="tradeTicker" required>
+                <option value="JOPH">JOPH — مناجم الفوسفات</option>
+                <option value="JOPT">JOPT — مصفاة البترول</option>
+                <option value="APOT">APOT — البوتاس العربية</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>عدد الأسهم</label>
+              <input type="number" id="tradeQty" min="1" step="1" placeholder="100" required />
+            </div>
+            <div class="field">
+              <label>سعر الشراء (د.أ)</label>
+              <input type="number" id="tradePrice" min="0.01" step="0.01" placeholder="13.97" required />
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="submit" class="btn">إضافة الصفقة للسجل</button>
+            <button type="button" class="btn btn-secondary" id="exportCsvBtn">تصدير CSV</button>
+            <label class="btn btn-secondary" style="display:inline-flex; align-items:center; cursor:pointer;">
+              استيراد CSV
+              <input type="file" id="importCsvInput" accept=".csv" class="hidden" />
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل الصفقات المحفوظة محلياً</h2>
+        <div class="stats-grid" style="margin-bottom:10px;">
+          <div class="stat">
+            <div class="label">إجمالي التكلفة (مع العمولة)</div>
+            <div class="num" id="ledgerCost">0.00 د.أ</div>
+          </div>
+          <div class="stat">
+            <div class="label">القيمة السوقية الحالية</div>
+            <div class="num accent" id="ledgerMarket">0.00 د.أ</div>
+          </div>
+          <div class="stat">
+            <div class="label">الربح / الخسارة</div>
+            <div class="num" id="ledgerPnl">0.00 د.أ</div>
+          </div>
+          <div class="stat">
+            <div class="label">الزكاة التقديرية للمحفظة</div>
+            <div class="num amber" id="ledgerZakat">0.00 د.أ</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>السهم</th>
+                <th>الكمية</th>
+                <th>سعر الشراء</th>
+                <th>العمولة (0.64%)</th>
+                <th>الإجمالي</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة إعدادات البداية -->
+  <div class="modal-backdrop hidden" id="onboardingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>مرحباً بك في محفظة التعدين والطاقة</h2>
+        <button class="btn btn-secondary" id="closeModalBtn" type="button">إغلاق</button>
+      </div>
+      <p class="sub">أدخل بياناتك الأساسية لتهيئة خطة الشراء، تاريخ أول شراء، ونسب الموجودات الزكوية لكل سهم تعديني على حدة.</p>
+
+      <form id="settingsForm">
+        <div class="field" style="margin-bottom:10px;">
+          <label>المبلغ الأولي (د.أ)</label>
+          <input type="number" id="inpInitial" min="0" step="10" value="10000" required />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>الإيداع الشهري (د.أ)</label>
+          <input type="number" id="inpMonthly" min="0" step="10" value="2000" required />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>تاريخ الشراء / البدء</label>
+          <input type="date" id="inpStartDate" value="2027-01-01" required />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>منهجية الزكاة</label>
+          <select id="inpZakatMode">
+            <option value="custom">زكاة التعدين (نسب مخصصة لكل سهم)</option>
+            <option value="full">على كامل القيمة السوقية (100%)</option>
+          </select>
+        </div>
+
+        <div class="zakat-box" id="customZakatBox">
+          <h3>نسب الموجودات الزكوية حسب الشركة (%)</h3>
+          <div class="zakat-grid">
+            <div class="field">
+              <label>JOPH (%)</label>
+              <input type="number" id="zJOPH" min="0" max="100" step="0.1" value="35" />
+            </div>
+            <div class="field">
+              <label>JOPT (%)</label>
+              <input type="number" id="zJOPT" min="0" max="100" step="0.1" value="30" />
+            </div>
+            <div class="field">
+              <label>APOT (%)</label>
+              <input type="number" id="zAPOT" min="0" max="100" step="0.1" value="40" />
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top:16px;">
+          <button type="submit" class="btn" style="flex:1;">حفظ الإعدادات وبدء الخطة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const FEE_RATE = 0.0064;
+    const ZAKAT_RATE = 0.025;
+    const STOCKS = {
+      JOPH: { name: "مناجم الفوسفات", price: 13.97, weight: 0.40 },
+      JOPT: { name: "مصفاة البترول", price: 8.87, weight: 0.25 },
+      APOT: { name: "البوتاس العربية", price: 49.70, weight: 0.35 }
+    };
+
+    const LS_SETTINGS = "ase_portfolio_settings_v2";
+    const LS_TRADES = "ase_portfolio_trades_v2";
+
+    const defaultSettings = {
+      initial: 10000,
+      monthly: 2000,
+      startDate: "2027-01-01",
+      zakatMode: "custom",
+      zakatPct: { JOPH: 35, JOPT: 30, APOT: 40 },
+      onboarded: false
+    };
+
+    let settings = loadSettings();
+    let trades = loadTrades();
+    let chartInstance = null;
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(LS_SETTINGS);
+        return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
+      } catch {
+        return { ...defaultSettings };
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    }
+
+    function loadTrades() {
+      try {
+        const raw = localStorage.getItem(LS_TRADES);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTrades() {
+      localStorage.setItem(LS_TRADES, JSON.stringify(trades));
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " د.أ";
+    }
+
+    function getZakatFactor(ticker) {
+      if (settings.zakatMode === "full") return 1;
+      const pct = Number(settings.zakatPct?.[ticker] ?? 0);
+      return Math.max(0, Math.min(100, pct)) / 100;
+    }
+
+    function renderPrices() {
+      const grid = document.getElementById("pricesGrid");
+      grid.innerHTML = Object.entries(STOCKS).map(([t, s]) => `
+        <div class="price-card">
+          <div class="ticker">${t}</div>
+          <div class="company">${s.name}</div>
+          <div class="val">${s.price.toFixed(2)} د.أ</div>
+        </div>
+      `).join("");
+    }
+
+    function renderPlan() {
+      const init = Number(settings.initial) || 0;
+      const monthly = Number(settings.monthly) || 0;
+      const yearTotal = init + monthly * 12;
+
+      document.getElementById("statInitial").textContent = fmt(init);
+      document.getElementById("statMonthly").textContent = fmt(monthly);
+      document.getElementById("statYearTotal").textContent = fmt(yearTotal);
+
+      let totalZakat = 0;
+      const tbody = document.getElementById("planTableBody");
+      tbody.innerHTML = Object.entries(STOCKS).map(([t, s]) => {
+        const allocated = init * s.weight;
+        const net = allocated / (1 + FEE_RATE);
+        const shares = Math.floor(net / s.price);
+        const posVal = shares * s.price;
+        const zakat = posVal * getZakatFactor(t) * ZAKAT_RATE;
+        totalZakat += zakat;
+        return `
+          <tr>
+            <td><strong>${t}</strong> • ${s.name}</td>
+            <td>${Math.round(s.weight * 100)}%</td>
+            <td>${s.price.toFixed(2)} د.أ</td>
+            <td>${fmt(allocated)}</td>
+            <td>${shares}</td>
+            <td>${fmt(zakat)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("statZakat").textContent = fmt(totalZakat);
+      renderChart(init, monthly);
+    }
+
+    function renderChart(init, monthly) {
+      const labels = [];
+      const data = [];
+      const start = new Date(settings.startDate || "2027-01-01");
+
+      for (let i = 0; i <= 12; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth() + i, 1);
+        labels.push(d.toLocaleDateString("ar-JO", { month: "short", year: "2-digit" }));
+        data.push(init + monthly * i);
+      }
+
+      const ctx = document.getElementById("growthChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "إجمالي الإيداعات (د.أ)",
+            data,
+            borderColor: "#34d399",
+            backgroundColor: "rgba(52, 211, 153, 0.14)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+          }
+        }
+      });
+    }
+
+    function renderLedger() {
+      const tbody = document.getElementById("ledgerBody");
+      let totalCost = 0;
+      let totalMarket = 0;
+      let totalZakat = 0;
+
+      if (!trades.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8;">لا توجد صفقات مسجلة بعد.</td></tr>`;
+      } else {
+        tbody.innerHTML = trades.map((tr, idx) => {
+          const base = tr.qty * tr.price;
+          const fee = base * FEE_RATE;
+          const total = base + fee;
+          const mkt = tr.qty * (STOCKS[tr.ticker]?.price || tr.price);
+          totalCost += total;
+          totalMarket += mkt;
+          totalZakat += mkt * getZakatFactor(tr.ticker) * ZAKAT_RATE;
+          return `
+            <tr>
+              <td>${tr.date}</td>
+              <td><strong>${tr.ticker}</strong></td>
+              <td>${tr.qty}</td>
+              <td>${Number(tr.price).toFixed(2)} د.أ</td>
+              <td>${fee.toFixed(2)} د.أ</td>
+              <td>${total.toFixed(2)} د.أ</td>
+              <td><button class="btn btn-danger" onclick="deleteTrade(${idx})">حذف</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const pnl = totalMarket - totalCost;
+      document.getElementById("ledgerCost").textContent = fmt(totalCost);
+      document.getElementById("ledgerMarket").textContent = fmt(totalMarket);
+      const pnlEl = document.getElementById("ledgerPnl");
+      pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl);
+      pnlEl.style.color = pnl >= 0 ? "#34d399" : "#f87171";
+      document.getElementById("ledgerZakat").textContent = fmt(totalZakat);
+    }
+
+    window.deleteTrade = function (idx) {
+      trades.splice(idx, 1);
+      saveTrades();
+      renderLedger();
+    };
+
+    // تبويبات
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("planTab").classList.toggle("hidden", target !== "planTab");
+        document.getElementById("ledgerTab").classList.toggle("hidden", target !== "ledgerTab");
+      });
+    });
+
+    // إضافة صفقة
+    document.getElementById("tradeTicker").addEventListener("change", (e) => {
+      document.getElementById("tradePrice").value = STOCKS[e.target.value].price.toFixed(2);
+    });
+    document.getElementById("tradeDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("tradePrice").value = STOCKS.JOPH.price.toFixed(2);
+
+    document.getElementById("tradeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const tr = {
+        date: document.getElementById("tradeDate").value,
+        ticker: document.getElementById("tradeTicker").value,
+        qty: parseInt(document.getElementById("tradeQty").value, 10),
+        price: parseFloat(document.getElementById("tradePrice").value)
+      };
+      if (!tr.date || !STOCKS[tr.ticker] || tr.qty <= 0 || tr.price <= 0) return;
+      trades.push(tr);
+      saveTrades();
+      renderLedger();
+      e.target.reset();
+      document.getElementById("tradeDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("tradePrice").value = STOCKS[document.getElementById("tradeTicker").value].price.toFixed(2);
+    });
+
+    // تصدير CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const header = "date,ticker,qty,price\n";
+      const rows = trades.map((t) => `${t.date},${t.ticker},${t.qty},${t.price}`).join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ase-portfolio-trades.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // استيراد CSV
+    document.getElementById("importCsvInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || "").trim().split(/\r?\n/);
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const [date, ticker, qty, price] = lines[i].split(",").map((s) => (s || "").trim());
+          if (date && STOCKS[ticker] && Number(qty) > 0 && Number(price) > 0) {
+            imported.push({ date, ticker, qty: parseInt(qty, 10), price: parseFloat(price) });
+          }
+        }
+        if (imported.length) {
+          trades = imported;
+          saveTrades();
+          renderLedger();
+          alert(`تم استيراد ${imported.length} صفقة بنجاح.`);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // النافذة التعريفية
+    const modal = document.getElementById("onboardingModal");
+    function openModal() {
+      document.getElementById("inpInitial").value = settings.initial;
+      document.getElementById("inpMonthly").value = settings.monthly;
+      document.getElementById("inpStartDate").value = settings.startDate;
+      document.getElementById("inpZakatMode").value = settings.zakatMode;
+      document.getElementById("zJOPH").value = settings.zakatPct.JOPH;
+      document.getElementById("zJOPT").value = settings.zakatPct.JOPT;
+      document.getElementById("zAPOT").value = settings.zakatPct.APOT;
+      document.getElementById("customZakatBox").classList.toggle("hidden", settings.zakatMode !== "custom");
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", openModal);
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.add("hidden"));
+    document.getElementById("inpZakatMode").addEventListener("change", (e) => {
+      document.getElementById("customZakatBox").classList.toggle("hidden", e.target.value !== "custom");
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      settings = {
+        initial: parseFloat(document.getElementById("inpInitial").value) || 0,
+        monthly: parseFloat(document.getElementById("inpMonthly").value) || 0,
+        startDate: document.getElementById("inpStartDate").value || "2027-01-01",
+        zakatMode: document.getElementById("inpZakatMode").value,
+        zakatPct: {
+          JOPH: parseFloat(document.getElementById("zJOPH").value) || 0,
+          JOPT: parseFloat(document.getElementById("zJOPT").value) || 0,
+          APOT: parseFloat(document.getElementById("zAPOT").value) || 0
+        },
+        onboarded: true
+      };
+      saveSettings();
+      modal.classList.add("hidden");
+      renderPlan();
+      renderLedger();
+    });
+
+    // التشغيل الأولي
+    renderPrices();
+    renderPlan();
+    renderLedger();
+    if (!settings.onboarded) openModal();
+
+    // تسجيل Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
